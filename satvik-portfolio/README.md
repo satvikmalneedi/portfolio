@@ -1,7 +1,7 @@
 # 💻 Satvik Malneedi: Portfolio Website
 
 Welcome to my personal portfolio website, built using modern web technologies including **React**, **Vite**, **Tailwind CSS**, **Framer Motion**, and **Three.js**.  
-It showcases my projects, experience, skills, and background as a **Computer Engineering student at Georgia Tech**.
+It showcases my projects, experience, skills, and background as a **Computer Engineering BS/MS student at Georgia Tech** focused on RTL, ASIC, and physical design.
 
 🌐 Live site: [satvikmalneedi.github.io/portfolio](https://satvikmalneedi.github.io/portfolio)
 
@@ -81,5 +81,5 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## 🙋‍♂️ About Me
 
-I'm Satvik Malneedi, a Computer Engineering student passionate about software, chip design, and the intersection between hardware and software.  
+I'm Satvik Malneedi, a Computer Engineering BS/MS student at Georgia Tech and former Hardware Engineering intern at IBM, passionate about chip design: RTL, ASIC, and physical design.  
 Check out the site above or connect with me via [LinkedIn](https://www.linkedin.com/in/satvikmalneedi/).

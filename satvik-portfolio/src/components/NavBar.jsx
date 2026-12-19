@@ -1,9 +1,10 @@
-import Logo from "../assets/ChipLogo.png";
+import Logo from "../assets/ChipLogo.webp";
 import HamburgerMenu from "../assets/HamburgerIcon.png";
 import HamburgerClose from "../assets/CloseButton.png";
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import useScrollLock from "../hooks/useScrollLock.jsx";
+import Resume from "../assets/Resume - Satvik Malneedi.pdf";
 
 function NavBar() {
   const [nav, setNav] = useState(true);
@@ -35,7 +36,8 @@ function NavBar() {
   }, []);
 
   return (
-    <motion.div
+    <motion.nav
+      aria-label="Main"
       initial={{ opacity: 0, y: -30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 5, duration: 0.6, ease: "easeOut" }}
@@ -46,6 +48,8 @@ function NavBar() {
           id="myLogo"
           alt="Website Logo"
           src={Logo}
+          width="64"
+          height="64"
           className="size-16 ml-3 navbar-elements"
         />
       </a>
@@ -66,21 +70,21 @@ function NavBar() {
           <a href="#Contact">contact</a>
         </li>
       </ul>
-      <div onClick={handleNav} className="block sm:hidden">
-        {nav ? (
-          <img
-            id="hamburgerLogo"
-            src={HamburgerMenu}
-            className="size-10 navbar-elements mr-2 justify-end"
-          />
-        ) : (
-          <img
-            id="hamburgerLogo"
-            src={HamburgerClose}
-            className="size-10 navbar-elements mr-2 justify-end"
-          />
-        )}
-      </div>
+      <button
+        type="button"
+        onClick={handleNav}
+        className="block sm:hidden"
+        aria-label={nav ? "Open menu" : "Close menu"}
+        aria-expanded={!nav}
+      >
+        <img
+          src={nav ? HamburgerMenu : HamburgerClose}
+          alt=""
+          width="40"
+          height="40"
+          className="size-10 navbar-elements mr-2 justify-end"
+        />
+      </button>
       <div
         className={
           !nav
@@ -114,9 +118,14 @@ function NavBar() {
               contact
             </a>
           </li>
+          <li className="navbar-elements">
+            <a href={Resume} target="_blank" rel="noopener noreferrer" onClick={handleNav}>
+              resume
+            </a>
+          </li>
         </ul>
       </div>
-    </motion.div>
+    </motion.nav>
   );
 }
 

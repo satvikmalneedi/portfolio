@@ -10,24 +10,35 @@ export default function useLenisScroll({ duration = 1.2, offset = 0, enabled = t
       smooth: true,
     });
 
+    let rafId;
     function raf(time) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
+    const clickHandlers = [];
     const links = document.querySelectorAll('a[href^="#"]');
     links.forEach((link) => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const target = document.querySelector(link.getAttribute('href'));
-        if (target) {
-          lenis.scrollTo(target, { offset });
+      const handler = (e) => {
+        const href = link.getAttribute('href');
+        if (href && href.length > 1) {
+          const target = document.querySelector(href);
+          if (target) {
+            e.preventDefault();
+            lenis.scrollTo(target, { offset });
+          }
         }
-      });
+      };
+      link.addEventListener('click', handler);
+      clickHandlers.push({ link, handler });
     });
 
     return () => {
+      cancelAnimationFrame(rafId);
+      clickHandlers.forEach(({ link, handler }) => {
+        link.removeEventListener('click', handler);
+      });
       lenis.destroy();
     };
   }, [duration, offset, enabled]);

@@ -24,9 +24,11 @@ function App() {
   return (
     <div className="font-sans">
       <Home />
-      <Skills />
-      <Projects />
-      <Experience />
+      <main>
+        <Skills />
+        <Projects />
+        <Experience />
+      </main>
       <Contact />
     </div>
   );

@@ -10,11 +10,15 @@ const Terminal = () => {
   const inputRef = useRef(null);
 
   const [commands] = useState({
-    help: "Available commands: help, clear, about, resume, contact, cd [section]",
+    help: "Available commands: help, clear, about, now, resume, contact, cd [home|skills|projects|experience|contact]",
     clear: () => setHistory([]),
-    about: "My name is Satvik Malneedi, and I am a passionate learner, developer, and engineer. I am currently a student at Georgia Tech, studying Computer Engineering. Take a look through my website to learn more about my projects and skills!",
-    resume: () => window.open(Resume),
-    contact: `📧 Email: samalneedi@gmail.com\n🔗 LinkedIn: https://www.linkedin.com/in/satvikmalneedi/ \n 🐱 GitHub: github.com/sadaveek`,
+    about: "I'm Satvik Malneedi, a Computer Engineering BS/MS student at Georgia Tech (GPA 4.0) focused on RTL, ASIC, and physical design. Previously a Hardware Engineer intern at IBM. Take a look around to learn more about my projects and experience!",
+    now: "Digital Design Engineer @ Silicon Jackets, UTA for Digital System Design @ Georgia Tech, and open to RTL, ASIC, and physical design roles.",
+    resume: () => {
+      window.open(Resume, "_blank", "noopener");
+      setHistory((prev) => [...prev, "> resume", "Opening resume..."]);
+    },
+    contact: "Email: smalneedi6@gatech.edu | LinkedIn: linkedin.com/in/satvikmalneedi | GitHub: github.com/satvikmalneedi",
     cd: (section) => {
       if (!section) {
         setHistory((prev) => [...prev, `> cd`, "Please specify a section name."]);
@@ -38,8 +42,9 @@ const Terminal = () => {
     e.preventDefault();
     if (!input.trim()) return;
   
-    const [cmd, ...args] = input.trim().split(" ");
-    const command = commands[cmd];
+    const [rawCmd, ...args] = input.trim().split(/\s+/);
+    const cmd = rawCmd.toLowerCase();
+    const command = Object.hasOwn(commands, cmd) ? commands[cmd] : undefined;
   
     if (typeof command === "function") {
       command(...args);
@@ -89,7 +94,10 @@ const Terminal = () => {
               value={input}
               onChange={handleInput}
               className="font-terminal bg-transparent border-none outline-none text-6xl text-blue-400 ml-1 w-full"
-              autoFocus
+              aria-label="Terminal input"
+              autoComplete="off"
+              spellCheck={false}
+              autoFocus={window.innerWidth > 1024}
             />
           </form>
         </>

@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -33,3 +31,42 @@
     0%   { background-position: 0% 50%; }
     100% { background-position: 100% 50%; }
   }
+
+/* Skills carousel controls */
+.skills-swiper .swiper-button-next,
+.skills-swiper .swiper-button-prev {
+    color: white;
+}
+
+.skills-swiper .swiper-pagination-bullet {
+    background: white;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .gradient-rgb {
+        animation: none;
+    }
+}
+
+/* Project images/diagrams: on desktop, size by available height so they never
+   run up under the "Projects" heading on short laptop screens. */
+@media (min-width: 768px) {
+    .project-media {
+        width: min(80%, calc((85vh - 6rem) * var(--media-ar, 1.78)));
+    }
+}
+
+/* Skills carousel: give every slide the same height so shorter cards stay centered. */
+.skills-swiper .swiper-wrapper {
+    align-items: stretch;
+}
+
+.skills-swiper .swiper-slide {
+    height: auto;
+    display: flex;
+}
+
+.skills-swiper .swiper-slide > * {
+    width: 100%;
+}

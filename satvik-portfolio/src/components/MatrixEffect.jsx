@@ -3,11 +3,14 @@ import { useEffect, useRef } from "react";
 function MatrixEffect() {
     const canvasRef = useRef(null);
     const dropsRef = useRef([]);
-    const intervalRef = useRef(null);
     const ctxRef = useRef(null);
+    const rafIdRef = useRef(null);
+    const lastTimeRef = useRef(0);
+    const isVisibleRef = useRef(true);
 
     const initializeCanvas = () => {
         const canvas = canvasRef.current;
+        if (!canvas) return;
         ctxRef.current = canvas.getContext("2d");
         const ctx = ctxRef.current;
 
@@ -21,63 +24,78 @@ function MatrixEffect() {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     };
 
-    const drawMatrix = () => {
-        const canvas = canvasRef.current;
-        const ctx = ctxRef.current;
-
-        ctx.fillStyle = "rgba(13, 17, 23, 0.4)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 75%)`;
-        ctx.font = "20px font-mona";
-
-        const drops = dropsRef.current;
-
-        for (let i = 0; i < drops.length; i++) {
-            const text = Math.random() > 0.5 ? '0' : '1';
-            ctx.fillText(text, i * 20, drops[i] * 20);
-
-            if (drops[i] * 20 > canvas.height && Math.random() > 0.95) {
-                drops[i] = 0;
-            }
-            drops[i]++;
-        }
-    };
-
     useEffect(() => {
         initializeCanvas();
 
-        let rafId;
+        let resizeRaf;
         const resizeHandler = () => {
-            cancelAnimationFrame(rafId);
-            rafId = requestAnimationFrame(initializeCanvas);
+            cancelAnimationFrame(resizeRaf);
+            resizeRaf = requestAnimationFrame(initializeCanvas);
         };
         window.addEventListener("resize", resizeHandler);
 
-        const timeout = setTimeout(() => {
-            intervalRef.current = setInterval(drawMatrix, 50);
-        }, 5000);
+        let active = true;
+        const frameInterval = 50; // 20 fps target
 
-        const handleVisibility = () => {
-            if (document.hidden) {
-                clearInterval(intervalRef.current);
-                intervalRef.current = null;
-            } else if (!intervalRef.current) {
-                intervalRef.current = setInterval(drawMatrix, 50);
+        const drawMatrix = () => {
+            const canvas = canvasRef.current;
+            const ctx = ctxRef.current;
+            if (!canvas || !ctx) return;
+
+            ctx.fillStyle = "rgba(13, 17, 23, 0.4)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 75%)`;
+            ctx.font = "20px font-mona";
+
+            const drops = dropsRef.current;
+            for (let i = 0; i < drops.length; i++) {
+                const text = Math.random() > 0.5 ? '0' : '1';
+                ctx.fillText(text, i * 20, drops[i] * 20);
+
+                if (drops[i] * 20 > canvas.height && Math.random() > 0.95) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
             }
         };
-        document.addEventListener("visibilitychange", handleVisibility);
+
+        const loop = (time) => {
+            if (!active) return;
+            rafIdRef.current = requestAnimationFrame(loop);
+
+            if (!isVisibleRef.current || document.hidden) return;
+
+            if (time - lastTimeRef.current >= frameInterval) {
+                lastTimeRef.current = time - ((time - lastTimeRef.current) % frameInterval);
+                drawMatrix();
+            }
+        };
+
+        const timeout = setTimeout(() => {
+            lastTimeRef.current = performance.now();
+            rafIdRef.current = requestAnimationFrame(loop);
+        }, 5000);
+
+        const observer = new IntersectionObserver(([entry]) => {
+            isVisibleRef.current = entry.isIntersecting;
+        }, { threshold: 0.05 });
+
+        if (canvasRef.current) {
+            observer.observe(canvasRef.current);
+        }
 
         return () => {
+            active = false;
             clearTimeout(timeout);
-            clearInterval(intervalRef.current);
-            cancelAnimationFrame(rafId);
+            if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+            cancelAnimationFrame(resizeRaf);
             window.removeEventListener("resize", resizeHandler);
-            document.removeEventListener("visibilitychange", handleVisibility);
+            observer.disconnect();
         };
     }, []);
 
-    return <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full" />;
+    return <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full pointer-events-none" />;
 }
 
 export default MatrixEffect;

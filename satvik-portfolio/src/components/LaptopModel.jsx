@@ -19,6 +19,10 @@ class WebGLErrorBoundary extends Component {
     }
 }
 
+const LAPTOP_URL = `${import.meta.env.BASE_URL}laptop.glb`;
+const ENV_URL = `${import.meta.env.BASE_URL}night_1k.hdr`;
+useGLTF.preload(LAPTOP_URL);
+
 // Shared hook so the resize listener is registered only once per mount.
 function useLargeScreen() {
     const [largeScreen, setLargeScreen] = useState(() => window.innerWidth > 1024);
@@ -38,12 +42,10 @@ function useLargeScreen() {
 }
 
 function Laptop({ largeScreen }) {
-    const { scene } = useGLTF(import.meta.env.BASE_URL + "/laptop.glb");
+    const { scene } = useGLTF(LAPTOP_URL);
     const laptopRef = useRef();
     const [animationCancel, setAnimationCancel] = useState(false);
 
-    // Cache the 2D canvas context reference
-    const ctxRef = useRef(null);
 
     useMemo(() => {
         scene.traverse((child) => {
@@ -61,13 +63,14 @@ function Laptop({ largeScreen }) {
     const startTime = useRef(null);
     const delayStart = useRef(null);
     const delay = 4000;
+    const hasSettled = useRef(false);
 
     function easeInOutQuad(t) {
         return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
 
     useFrame(() => {
-        if (!laptopRef.current) return;
+        if (!laptopRef.current || hasSettled.current) return;
 
         const now = performance.now();
 
@@ -75,6 +78,7 @@ function Laptop({ largeScreen }) {
             if (animationCancel) {
                 laptopRef.current.rotation.set(Math.PI / 15, 2 * Math.PI / 2.5, 0);
                 laptopRef.current.position.set(15, 1, 5);
+                hasSettled.current = true;
                 return;
             }
 
@@ -100,10 +104,12 @@ function Laptop({ largeScreen }) {
             if (progress >= 1) {
                 laptopRef.current.rotation.set(Math.PI / 15, 2 * Math.PI / 2.5, 0);
                 laptopRef.current.position.set(15, 3, 5);
+                hasSettled.current = true;
             }
         } else {
             laptopRef.current.position.set(0, 3, 0);
             laptopRef.current.rotation.set(0, Math.PI, 0);
+            hasSettled.current = true;
         }
     });
 
@@ -127,12 +133,32 @@ function Laptop({ largeScreen }) {
 
 export default function LaptopModel() {
     const largeScreen = useLargeScreen();
+    const containerRef = useRef(null);
+    const [isVisible, setIsVisible] = useState(true);
+
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                setIsVisible(entry.isIntersecting);
+            },
+            { threshold: 0.05 }
+        );
+        if (containerRef.current) {
+            observer.observe(containerRef.current);
+        }
+        return () => observer.disconnect();
+    }, []);
 
     return (
-        <>
-        <div className="absolute bottom-0 left-0 h-[calc(100vh-4rem)] w-full" style={{ position: "absolute" }}>
+        <div ref={containerRef} className="absolute bottom-0 left-0 h-[calc(100vh-4rem)] w-full pointer-events-none">
             <WebGLErrorBoundary fallback={null}>
-                <Canvas shadows camera={{ position: [0, 17, 50], fov: 50 }} dpr={[1, 2]} className="z-0">
+                <Canvas
+                    frameloop={isVisible ? "always" : "never"}
+                    shadows
+                    camera={{ position: [0, 17, 50], fov: 50 }}
+                    dpr={[1, 1.5]}
+                    className="z-0 pointer-events-auto"
+                >
                     <directionalLight
                         position={largeScreen ? [-15, 15, 15] : [-5, 5, 15]}
                         intensity={0.8}
@@ -155,10 +181,10 @@ export default function LaptopModel() {
                         <shadowMaterial opacity={0.5} />
                     </mesh>
 
-                    <Environment preset="night" />
+                    {/* Self-hosted copy of drei's "night" preset, so the scene doesn't depend on a third-party CDN. */}
+                    <Environment files={ENV_URL} />
                 </Canvas>
             </WebGLErrorBoundary>
         </div>
-        </>
     );
 }

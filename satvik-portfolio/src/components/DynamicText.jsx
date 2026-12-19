@@ -2,11 +2,11 @@ import { Typewriter } from 'react-simple-typewriter';
 import { useState, useEffect } from 'react';
 
 const words = [
-    "Computer Engineering Student at Georgia Tech.",
-    "Software Developer.",
-    "Computer Engineer.",
-    "Tech Enthusiast.",
-    "Learner.",
+    "Computer Engineering @ Georgia Tech.",
+    "Digital Design Engineer.",
+    "RTL & ASIC Designer.",
+    "Previously @ IBM.",
+    "Chip Tapeout Enthusiast.",
 ];
 
 function DynamicText() {
